@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORVANNI SOCIAL</title>
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-card: #141414;
+    --bg-card-2: #1c1c1c;
+    --gold: #d4af37;
+    --gold-soft: #b8952f;
+    --text: #f0f0f0;
+    --text-dim: #9a9a9a;
+    --border: #2a2a2a;
+    --danger: #e05252;
+    --success: #4caf50;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); }
+
+  /* ---- Layout geral ---- */
+  #app { min-height: 100vh; display: flex; flex-direction: column; }
+
+  .center-screen {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .brand h1 {
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin: 0;
+    background: linear-gradient(135deg, var(--gold), #f5d97a);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .brand p {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .auth-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    width: 100%;
+    max-width: 380px;
+  }
+  .auth-tabs {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .auth-tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px;
+    cursor: pointer;
+    color: var(--text-dim);
+    border-bottom: 2px solid transparent;
+    font-size: 14px;
+  }
+  .auth-tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 11px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: var(--gold-soft);
+  }
+  label { font-size: 12px; color: var(--text-dim); display: block; margin-bottom: 4px; }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.88; }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+    color: #14120a;
+    padding: 12px;
+  }
+  .btn-secondary {
+    background: var(--bg-card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+  }
+  .error-msg {
+    color: var(--danger);
+    font-size: 13px;
+    margin-bottom: 10px;
+    min-height: 18px;
+  }
+
+  /* ---- Dashboard ---- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-card);
+  }
+  .topbar .logo { font-weight: 700; letter-spacing: 1px; color: var(--gold); font-size: 16px; }
+  .topbar .user-info { font-size: 13px; color: var(--text-dim); display: flex; align-items: center; gap: 12px; }
+
+  .tabs-nav {
+    display: flex;
+    overflow-x: auto;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+  .tabs-nav button {
+    background: none;
+    color: var(--text-dim);
+    padding: 12px 18px;
+    white-space: nowrap;
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    font-size: 13px;
+  }
+  .tabs-nav button.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  main { flex: 1; padding: 20px; max-width: 720px; margin: 0 auto; width: 100%; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h3 { margin: 0 0 12px 0; font-size: 15px; color: var(--gold); }
+  .row { display: flex; gap: 10px; }
+  .row > * { flex: 1; }
+
+  /* Chat */
+  #chatWindow {
+    height: 380px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-right: 4px;
+  }
+  .msg { padding: 10px 14px; border-radius: 10px; max-width: 85%; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
+  .msg.user { align-self: flex-end; background: var(--gold); color: #14120a; }
+  .msg.assistant { align-self: flex-start; background: var(--bg-card-2); border: 1px solid var(--border); }
+  .msg.loading { align-self: flex-start; color: var(--text-dim); font-style: italic; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row textarea { margin-bottom: 0; resize: none; height: 44px; }
+  .chat-input-row button { padding: 0 20px; }
+
+  /* Lists */
+  .list-item {
+    padding: 12px;
+    background: var(--bg-card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .list-item .meta { color: var(--text-dim); font-size: 12px; margin-top: 4px; }
+  .amount-income { color: var(--success); font-weight: 600; }
+  .amount-expense { color: var(--danger); font-weight: 600; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box { background: var(--bg-card-2); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+  .stat-box .num { font-size: 20px; font-weight: 700; color: var(--gold); }
+  .stat-box .label { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-soft));
+    color: #14120a;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .checkin-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .checkin-item:last-child { border-bottom: none; }
+  .toggle { width: auto; }
+
+  .empty-state { color: var(--text-dim); font-size: 13px; text-align: center; padding: 20px 0; }
+
+  .upload-box {
+    border: 2px dashed var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text-dim);
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .upload-box:hover { border-color: var(--gold-soft); }
+  .upload-box img { max-width: 100%; max-height: 200px; border-radius: 8px; margin-top: 10px; }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-card-2);
+    border: 1px solid var(--gold-soft);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    z-index: 999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = ''; // mesma origem (backend serve o frontend)
+let TOKEN = localStorage.getItem('orvanni_token') || null;
+let USER = JSON.parse(localStorage.getItem('orvanni_user') || 'null');
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3000);
+}
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  if (opts.isForm) delete headers['Content-Type'];
+
+  const res = await fetch(API + path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Erro na requisição.');
+  return data;
+}
+
+function saveSession(user, token) {
+  TOKEN = token; USER = user;
+  localStorage.setItem('orvanni_token', token);
+  localStorage.setItem('orvanni_user', JSON.stringify(user));
+}
+function clearSession() {
+  TOKEN = null; USER = null;
+  localStorage.removeItem('orvanni_token');
+  localStorage.removeItem('orvanni_user');
+}
+
+// ---------------------------------------------------------------------------
+// AUTH SCREEN
+// ---------------------------------------------------------------------------
+function renderAuth() {
+  document.getElementById('app').innerHTML = `
+    <div class="center-screen">
+      <div>
+        <div class="brand">
+          <h1>ORVANNI SOCIAL</h1>
+          <p>Motivação acaba. Obsessão não.</p>
+        </div>
+        <div class="auth-card">
+          <div class="auth-tabs">
+            <div class="auth-tab active" id="tabLogin">Entrar</div>
+            <div class="auth-tab" id="tabRegister">Criar conta</div>
+          </div>
+          <div class="error-msg" id="authError"></div>
+
+          <form id="loginForm">
+            <label>Email</label>
+            <input type="email" id="loginEmail" required>
+            <label>Senha</label>
+            <input type="password" id="loginPassword" required>
+            <button class="btn-primary" type="submit">Entrar</button>
+          </form>
+
+          <form id="registerForm" style="display:none">
+            <label>Nome</label>
+            <input type="text" id="regName" required>
+            <label>Email</label>
+            <input type="email" id="regEmail" required>
+            <label>Senha</label>
+            <input type="password" id="regPassword" required>
+            <label>Seu nicho (opcional)</label>
+            <input type="text" id="regNiche" placeholder="ex: fitness, finanças, moda...">
+            <button class="btn-primary" type="submit">Criar conta</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const errBox = document.getElementById('authError');
+
+  tabLogin.onclick = () => {
+    tabLogin.classList.add('active'); tabRegister.classList.remove('active');
+    loginForm.style.display = 'block'; registerForm.style.display = 'none';
+    errBox.textContent = '';
+  };
+  tabRegister.onclick = () => {
+    tabRegister.classList.add('active'); tabLogin.classList.remove('active');
+    registerForm.style.display = 'block'; loginForm.style.display = 'none';
+    errBox.textContent = '';
+  };
+
+  loginForm.onsubmit = async (e) => {
+    e.preventDefault();
+    errBox.textContent = '';
+    try {
+      const data = await api('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value,
+        }),
+      });
+      saveSession(data.user, data.token);
+      renderDashboard();
+    } catch (err) { errBox.textContent = err.message; }
+  };
+
+  registerForm.onsubmit = async (e) => {
+    e.preventDefault();
+    errBox.textContent = '';
+    try {
+      const data = await api('/api/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          password: document.getElementById('regPassword').value,
+          niche: document.getElementById('regNiche').value,
+        }),
+      });
+      saveSession(data.user, data.token);
+      renderDashboard();
+    } catch (err) { errBox.textContent = err.message; }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// DASHBOARD SHELL
+// ---------------------------------------------------------------------------
+const TABS = [
+  { id: 'axiom', label: 'AXIOM' },
+  { id: 'content', label: 'Conteúdo' },
+  { id: 'finance', label: 'Finanças' },
+  { id: 'health', label: 'Refeições' },
+  { id: 'checkin', label: 'Check-in' },
+];
+
+function renderDashboard() {
+  document.getElementById('app').innerHTML = `
+    <div class="topbar">
+      <div class="logo">ORVANNI SOCIAL</div>
+      <div class="user-info">
+        <span>${USER.name}</span>
+        <button class="btn-secondary" id="logoutBtn">Sair</button>
+      </div>
+    </div>
+    <div class="tabs-nav">
+      ${TABS.map((t, i) => `<button data-tab="${t.id}" class="${i === 0 ? 'active' : ''}">${t.label}</button>`).join('')}
+    </div>
+    <main>
+      <div class="panel active" id="panel-axiom"></div>
+      <div class="panel" id="panel-content"></div>
+      <div class="panel" id="panel-finance"></div>
+      <div class="panel" id="panel-health"></div>
+      <div class="panel" id="panel-checkin"></div>
+    </main>
+  `;
+
+  document.getElementById('logoutBtn').onclick = () => { clearSession(); renderAuth(); };
+
+  document.querySelectorAll('.tabs-nav button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tabs-nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+    };
+  });
+
+  renderAxiomPanel();
+  renderContentPanel();
+  renderFinancePanel();
+  renderHealthPanel();
+  renderCheckinPanel();
+}
+
+// ---------------------------------------------------------------------------
+// AXIOM CHAT
+// ---------------------------------------------------------------------------
+let chatHistory = [];
+
+function renderAxiomPanel() {
+  const panel = document.getElementById('panel-axiom');
+  panel.innerHTML = `
+    <div class="card">
+      <h3>Fala com o AXIOM</h3>
+      <div id="chatWindow"></div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" placeholder="Manda a real pro AXIOM..."></textarea>
+        <button class="btn-primary" id="chatSendBtn" style="width:auto">Enviar</button>
+      </div>
+    </div>
+  `;
+
+  const chatWindow = document.getElementById('chatWindow');
+  const input = document.getElementById('chatInput');
+  const sendBtn = document.getElementById('chatSendBtn');
+
+  function addMsg(role, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = text;
+    chatWindow.appendChild(div);
+    chatWindow.scrollTop = chatWindow.scrollHeight;
+    return div;
+  }
+
+  async function send() {
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    addMsg('user', text);
+    chatHistory.push({ role: 'user', content: text });
+
+    const loadingDiv = addMsg('loading', 'AXIOM tá pensando...');
+    sendBtn.disabled = true;
+
+    try {
+      const data = await api('/api/axiom/chat', {
+        method: 'POST',
+        body: JSON.stringify({ messages: chatHistory }),
+      });
+      loadingDiv.remove();
+      addMsg('assistant', data.message.content);
+      chatHistory.push({ role: 'assistant', content: data.message.content });
+    } catch (err) {
+      loadingDiv.remove();
+      addMsg('assistant', 'Deu ruim: ' + err.message);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  sendBtn.onclick = send;
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// CONTEÚDO
+// ---------------------------------------------------------------------------
+function renderContentPanel() {
+  const panel = document.getElementById('panel-content');
+  panel.innerHTML = `
+    <div class="card">
+      <h3>Gerar ideias de conteúdo</h3>
+      <div class="row">
+        <div>
+          <label>Plataforma</label>
+          <select id="ideaPlatform">
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </div>
+        <div>
+          <label>Formato</label>
+          <select id="ideaFormat">
+            <option value="reels">Reels/Short</option>
+            <option value="carrossel">Carrossel</option>
+            <option value="post">Post estático</option>
+          </select>
+        </div>
+      </div>
+      <label>Tema</label>
+      <input type="text" id="ideaTopic" placeholder="ex: como vender todo dia">
+      <button class="btn-primary" id="genIdeasBtn">Gerar ideias</button>
+    </div>
+    <div class="card">
+      <h3>Ideias geradas</h3>
+      <div id="ideasList"><div class="empty-state">Nenhuma ideia gerada ainda.</div></div>
+    </div>
+  `;
+
+  document.getElementById('genIdeasBtn').onclick = async () => {
+    const btn = document.getElementById('genIdeasBtn');
+    const topic = document.getElementById('ideaTopic').value.trim();
+    if (!topic) return toast('Escreve um tema primeiro.');
+    btn.disabled = true; btn.textContent = 'Gerando...';
+    try {
+      const data = await api('/api/content/ideas', {
+        method: 'POST',
+        body: JSON.stringify({
+          platform: document.getElementById('ideaPlatform').value,
+          format: document.getElementById('ideaFormat').value,
+          topic,
+        }),
+      });
+      const list = document.getElementById('ideasList');
+      list.innerHTML = (data.ideas || []).map(idea => `
+        <div class="list-item">${typeof idea === 'string' ? idea : (idea.hook || JSON.stringify(idea))}</div>
+      `).join('') || '<div class="empty-state">A IA não retornou ideias.</div>';
+    } catch (err) { toast(err.message); }
+    finally { btn.disabled = false; btn.textContent = 'Gerar ideias'; }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// FINANÇAS
+// ---------------------------------------------------------------------------
+function renderFinancePanel() {
+  const panel = document.getElementById('panel-finance');
+  panel.innerHTML = `
+    <div class="card">
+      <h3>Resumo</h3>
+      <div class="stat-grid" id="financeStats">
+        <div class="stat-box"><div class="num">--</div><div class="label">Receita (mês)</div></div>
+        <div class="stat-box"><div class="num">--</div><div class="label">Despesas (mês)</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Novo lançamento</h3>
+      <div class="row">
+        <div>
+          <label>Tipo</label>
+          <select id="txType">
+            <option value="income">Receita</option>
+            <option value="expense">Despesa</option>
+          </select>
+        </div>
+        <div>
+          <label>Valor (R$)</label>
+          <input type="number" step="0.01" id="txAmount">
+        </div>
+      </div>
+      <label>Categoria</label>
+      <input type="text" id="txCategory" placeholder="ex: vendas, anúncios, assinatura">
+      <label>Descrição</label>
+      <input type="text" id="txDescription">
+      <button class="btn-primary" id="addTxBtn">Registrar</button>
+    </div>
+    <div class="card">
+      <h3>Últimos lançamentos</h3>
+      <div id="txList"><div class="empty-state">Carregando...</div></div>
+    </div>
+  `;
+
+  document.getElementById('addTxBtn').onclick = async () => {
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    if (!amount) return toast('Coloca um valor.');
+    try {
+      await api('/api/finance/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: document.getElementById('txType').value,
+          amount,
+          currency: 'BRL',
+          category: document.getElementById('txCategory').value,
+          description: document.getElementById('txDescription').value,
+        }),
+      });
+      toast('Lançamento registrado.');
+      document.getElementById('txAmount').value = '';
+      document.getElementById('txCategory').value = '';
+      document.getElementById('txDescription').value = '';
+      loadFinanceData();
+    } catch (err) { toast(err.message); }
+  };
+
+  loadFinanceData();
+}
+
+async function loadFinanceData() {
+  try {
+    const overview = await api('/api/finance/overview');
+    document.getElementById('financeStats').innerHTML = `
+      <div class="stat-box"><div class="num">R$ ${(+overview.month.income).toFixed(0)}</div><div class="label">Receita (mês)</div></div>
+      <div class="stat-box"><div class="num">R$ ${(+overview.month.expenses).toFixed(0)}</div><div class="label">Despesas (mês)</div></div>
+    `;
+  } catch (e) {}
+
+  try {
+    const { transactions } = await api('/api/finance/transactions?limit=15');
+    const list = document.getElementById('txList');
+    list.innerHTML = transactions.length ? transactions.map(t => `
+      <div class="list-item">
+        <div class="${t.type === 'income' ? 'amount-income' : 'amount-expense'}">
+          ${t.type === 'income' ? '+' : '-'} R$ ${(+t.amount).toFixed(2)}
+        </div>
+        <div class="meta">${t.category || 'sem categoria'} · ${t.description || ''} · ${new Date(t.date).toLocaleDateString('pt-BR')}</div>
+      </div>
+    `).join('') : '<div class="empty-state">Nenhum lançamento ainda.</div>';
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------------------
+// SAÚDE / REFEIÇÕES
+// ---------------------------------------------------------------------------
+function renderHealthPanel() {
+  const panel = document.getElementById('panel-health');
+  panel.innerHTML = `
+    <div class="card">
+      <h3>Analisar refeição por foto</h3>
+      <div class="upload-box" id="uploadBox">
+        📸 Toca aqui pra tirar/enviar foto da refeição
+        <input type="file" id="mealPhoto" accept="image/*" capture="environment" style="display:none">
+        <div id="mealPreview"></div>
+      </div>
+      <button class="btn-primary" id="analyzeMealBtn" disabled>Analisar com IA</button>
+    </div>
+    <div class="card">
+      <h3>Hoje</h3>
+      <div class="stat-grid" id="healthStats">
+        <div class="stat-box"><div class="num">--</div><div class="label">kcal</div></div>
+        <div class="stat-box"><div class="num">--</div><div class="label">proteína (g)</div></div>
+      </div>
+      <div id="mealsList"><div class="empty-state">Carregando...</div></div>
+    </div>
+  `;
+
+  const uploadBox = document.getElementById('uploadBox');
+  const fileInput = document.getElementById('mealPhoto');
+  const analyzeBtn = document.getElementById('analyzeMealBtn');
+  let selectedFile = null;
+
+  uploadBox.onclick = () => fileInput.click();
+  fileInput.onchange = () => {
+    if (fileInput.files[0]) {
+      selectedFile = fileInput.files[0];
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('mealPreview').innerHTML = `<img src="${e.target.result}">`;
+      };
+      reader.readAsDataURL(selectedFile);
+      analyzeBtn.disabled = false;
+    }
+  };
+
+  analyzeBtn.onclick = async () => {
+    if (!selectedFile) return;
+    analyzeBtn.disabled = true; analyzeBtn.textContent = 'Analisando...';
+    try {
+      const formData = new FormData();
+      formData.append('photo', selectedFile);
+      await api('/api/health/meals/photo', { method: 'POST', body: formData, isForm: true });
+      toast('Refeição analisada e registrada.');
+      selectedFile = null;
+      document.getElementById('mealPreview').innerHTML = '';
+      loadHealthData();
+    } catch (err) { toast(err.message); }
+    finally { analyzeBtn.disabled = false; analyzeBtn.textContent = 'Analisar com IA'; }
+  };
+
+  loadHealthData();
+}
+
+async function loadHealthData() {
+  try {
+    const { meals, totals } = await api('/api/health/meals');
+    document.getElementById('healthStats').innerHTML = `
+      <div class="stat-box"><div class="num">${totals.calories || 0}</div><div class="label">kcal</div></div>
+      <div class="stat-box"><div class="num">${(+totals.protein_g || 0).toFixed(0)}</div><div class="label">proteína (g)</div></div>
+    `;
+    const list = document.getElementById('mealsList');
+    list.innerHTML = meals.length ? meals.map(m => `
+      <div class="list-item">
+        ${m.description || 'Refeição'}
+        <div class="meta">${m.calories || '?'} kcal · P ${m.protein_g || '?'}g · C ${m.carbs_g || '?'}g · G ${m.fat_g || '?'}g</div>
+      </div>
+    `).join('') : '<div class="empty-state">Nenhuma refeição registrada hoje.</div>';
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------------------
+// CHECK-IN / STREAK
+// ---------------------------------------------------------------------------
+function renderCheckinPanel() {
+  const panel = document.getElementById('panel-checkin');
+  panel.innerHTML = `
+    <div class="card" style="text-align:center">
+      <div class="streak-badge">🔥 <span id="streakNum">0</span> dias de sequência</div>
+    </div>
+    <div class="card">
+      <h3>Check-in de hoje</h3>
+      <div class="checkin-item"><span>Criei conteúdo hoje</span><input type="checkbox" class="toggle" id="ck_content"></div>
+      <div class="checkin-item"><span>Cuidei do negócio hoje</span><input type="checkbox" class="toggle" id="ck_business"></div>
+      <div class="checkin-item"><span>Organizei minhas finanças</span><input type="checkbox" class="toggle" id="ck_finance"></div>
+      <div class="checkin-item"><span>Cuidei da minha saúde</span><input type="checkbox" class="toggle" id="ck_health"></div>
+      <button class="btn-primary" id="saveCheckinBtn" style="margin-top:14px">Salvar check-in</button>
+    </div>
+  `;
+
+  document.getElementById('saveCheckinBtn').onclick = async () => {
+    try {
+      const data = await api('/api/checkin', {
+        method: 'POST',
+        body: JSON.stringify({
+          did_content: document.getElementById('ck_content').checked,
+          did_business: document.getElementById('ck_business').checked,
+          did_finance: document.getElementById('ck_finance').checked,
+          did_health: document.getElementById('ck_health').checked,
+        }),
+      });
+      document.getElementById('streakNum').textContent = data.checkin.streak_days;
+      toast('Check-in salvo. Bora pra amanhã.');
+    } catch (err) { toast(err.message); }
+  };
+
+  loadCheckinData();
+}
+
+async function loadCheckinData() {
+  try {
+    const { checkin } = await api('/api/checkin/today');
+    document.getElementById('streakNum').textContent = checkin.streak_days || 0;
+    document.getElementById('ck_content').checked = checkin.did_content;
+    document.getElementById('ck_business').checked = checkin.did_business;
+    document.getElementById('ck_finance').checked = checkin.did_finance;
+    document.getElementById('ck_health').checked = checkin.did_health;
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------------------
+// INIT
+// ---------------------------------------------------------------------------
+if (TOKEN && USER) {
+  renderDashboard();
+} else {
+  renderAuth();
+}
+</script>
+</body>
+</html>
